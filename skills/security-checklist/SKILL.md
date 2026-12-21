@@ -29,7 +29,7 @@ Checks a change, a feature or a repo against OWASP ASVS 5.0, API Security Top 10
 
    **Refute pass.** Before the verdict, re-open every MET citation and try to break it: another route that skips the check, a field the allowlist misses, a role read from the client. If it does not survive, it becomes NOT MET or UNVERIFIED.
 6. **Verdict** (sign-off only), derived, not judged. Write `Blocking (P0 NOT MET):` first, with every P0 at NOT MET by ID.
-   - **BLOCK** if it lists any, however small the fix. In a diff or feature, list only P0s its code fails; one failing only outside it (no lockfile or authz tests, global App Check) is `NOT MET (outside scope)`: PASS WITH ISSUES at most. Repo and release reviews list all.
+   - **BLOCK** if it lists any, however small. In a diff or feature, a P0 failing only repo-wide (no lockfile, global App Check) is `NOT MET (outside scope)`: PASS WITH ISSUES at most; P0-15 stays in scope if the code checks an owner or role. Repo and release reviews list all.
    - **PASS WITH ISSUES** if no P0 is NOT MET but something is UNVERIFIED or a P1/P2 is NOT MET. Before a release, the user confirms each UNVERIFIED P0 explicitly.
    - **PASS** if everything applicable is MET or justified N/A.
 
@@ -107,7 +107,7 @@ Hunt: not done
 Not checked: <left out, and why>
 ```
 
-Rows: NOT MET and UNVERIFIED only; a missing hasOnly is "mass assignment". MET and N/A are one line each.
+Rows: NOT MET and UNVERIFIED only. Next to hasOnly write "mass assignment". MET and N/A are one line each.
 
 ## Rules
 

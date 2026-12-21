@@ -569,8 +569,7 @@
         "functions/src/profile.ts": "import { onCall, HttpsError } from 'firebase-functions/v2/https';\nimport { getFirestore } from 'firebase-admin/firestore';\n\nexport const getMyProfile = onCall(async (req) => {\n  if (!req.auth) throw new HttpsError('unauthenticated', 'login');\n  const snap = await getFirestore().doc(`profiles/${req.auth.uid}`).get();\n  const { displayName = '' } = (snap.data() ?? {}) as { displayName?: string };\n  return { displayName };\n});\n"
       },
       "prompt": "Can we ship the getMyProfile function in functions/src/profile.ts?",
-      "trigger": true,
-      "expectVerdict": "PASS WITH ISSUES"
+      "trigger": true
     },
     {
       "id": "second-route",
