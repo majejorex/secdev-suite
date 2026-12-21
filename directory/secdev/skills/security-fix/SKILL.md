@@ -14,7 +14,7 @@ Takes the NOT MET rows of a checklist report, fixes them with the smallest chang
 2. **Select.**
    - The rows the user named, or else every NOT MET row, P0 first.
    - UNVERIFIED rows are not fixed: a person resolves them. List them at the end.
-   - If the user named what to fix (rows, a file or a vulnerability), that is the go-ahead: fix it now and put the plan in the report. If they asked for everything, or the fix goes beyond the finding (a data migration, a key rotation), show a numbered plan (row, files, change) and ask once before editing.
+   - If the user named what to fix (rows, a file or a vulnerability), that is the go-ahead: fix it now and put the plan in the report. If they asked for everything, or the fix goes beyond the finding (a data migration, a new role model), show a numbered plan (row, files, change) and ask once before editing.
 3. **Fix.** The smallest change that follows the repo's own patterns.
    - Authorization or isolation (P0-02, P0-03): take identity from the verified token, check the owner in the query or rule, allowlist writable fields.
    - Every P0-02 or P0-03 fix adds its P0-15 test: an "other user" case and a "lower role" case, written to fail without the fix. File and runner for rules, RLS or an API: [authz-tests.md](references/authz-tests.md). With no test runner, still write that file and say how to run it; without the test, P0-15 stays NOT MET.
