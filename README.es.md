@@ -230,7 +230,7 @@ Revisa un cambio, una funcionalidad o un repo entero.
 
 **P1, proceso:** repos protegidos, análisis automático, dependencias, despliegues, logs y trazas de auditoría, alertas, backups con una restauración probada, respuesta a incidentes (qué hacer, y en qué orden, si se filtra un secreto), revisiones periódicas y un pipeline de CI/CD reforzado.
 
-**P2, según la funcionalidad:** móvil (incluidas la firma de releases y de actualizaciones), pagos, RGPD (sin rastreadores antes del consentimiento, cifrado en reposo), IA y LLMs, integraciones con terceros, diseño seguro, apps de escritorio (Electron, Tauri) y contenedores.
+**P2, según la funcionalidad:** móvil (incluidas la firma de releases y de actualizaciones), pagos, RGPD (sin rastreadores antes del consentimiento, cifrado en reposo), IA y LLMs, integraciones con terceros, diseño seguro, apps de escritorio (Electron, Tauri), contenedores, la web pública y el dominio (cabeceras reales, certificado, CAA, SPF/DKIM/DMARC) y el alcance normativo (RGPD, cookies, LSSI, PCI DSS, ENS, ISO 27001, SOC 2, EAA: aplica o N/A, con el motivo).
 
 Qué cambió en cada versión: [docs/features/](docs/features/) (en inglés).
 
@@ -332,6 +332,7 @@ node evals/run.mjs <carpeta-fuera-del-repo> claude-sonnet-5-5 --repeat 3
 | F1 | Matriz de tests de autorización (BOLA y BFLA) en `security-fix/references/authz-tests.md` | Hecho, v0.5.4 |
 | F1 | `SECURITY-PROFILE.md`: el checklist lo crea y lee riesgos aceptados y atestaciones desde la rama por defecto | Hecho, v0.5.0 |
 | F1 | Modo diseño en el checklist (controles y casos de abuso antes del código; sin skill aparte) | Hecho, v0.5.4 |
+| F1 | Web pública, dominio y alcance normativo (P2-09, P2-10) | Hecho, v0.6.0 |
 | F5 | Detección de más stacks, referencias para Go, Rust, JVM, PHP, Python, Ruby, .NET, cloud, Supabase y LLM, y la skill `security-fix` | Hecho, v0.5.0 |
 | F2 | Skill `security-gate`: gitleaks, `osv-scanner` y Semgrep en el gate de cada repo | Hecho, v0.4.0 |
 | F3 | Inteligencia de amenazas, versión manual (`/intel-review`) | Hecho |

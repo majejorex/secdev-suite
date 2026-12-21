@@ -14,9 +14,9 @@ Ask in plain words: "Can we ship this?", "Review the security of this change", "
 
 ## Data
 
-`security-checklist` and `security-fix` read the project you are working on and send nothing anywhere. They do not run the code of a repo they review.
+`security-checklist` and `security-fix` read the project you are working on and send nothing anywhere. They do not run the code of a repo they review. One exception: when you ask the checklist to review a live website, it may read that site's public headers (`curl -sI`) and DNS records (`nslookup`), only for the domain you name.
 
-`security-gate` is the only skill that touches a network, and only after it has shown you what it will do and you have said yes, in your own repository:
+`security-gate` is the only skill that downloads or sends anything else, and only after it has shown you what it will do and you have said yes, in your own repository:
 
 - osv-scanner sends package names and versions to osv.dev.
 - Semgrep downloads its rules and runs with `--metrics=off`.

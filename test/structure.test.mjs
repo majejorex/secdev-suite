@@ -77,7 +77,7 @@ test('every SKILL.md stays under 150 lines', () => {
 });
 
 test('skills stay within their size budget (tokens are paid on every load)', () => {
-  const BUDGET = { 'security-checklist': 15000, 'security-gate': 7200 };
+  const BUDGET = { 'security-checklist': 16000, 'security-gate': 7200 };
   for (const dir of readdirSync(join(ROOT, 'skills'))) {
     const md = read(`skills/${dir}/SKILL.md`);
     assert.ok(md.length <= (BUDGET[dir] ?? 8000), `${dir}: SKILL.md has ${md.length} characters`);
