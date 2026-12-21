@@ -1,7 +1,7 @@
 ---
 name: security-fix
 description: >-
-  Use it to fix security findings, only when the user asks to fix, correct or remediate a security problem; it checks each fix. That is the findings or blocking rows of a secdev review ("fix P0-02", "fix 2 and 5", "fix the P0s", «arregla los P0»), or a named vulnerability such as a leaked secret, a missing owner check or open access rules ("fix the secret in pay.ts", «corrige la fuga de la clave»). Not for ordinary bugs or features, not for reviewing security (that is security-checklist) and not for scanner setup (security-gate).
+  Use it to fix security findings, only when the user asks to fix, correct or remediate a security problem; it checks each fix. That is the findings or blocking rows of a secdev review ("fix P0-02", "fix 2 and 5", "fix the P0s", «arregla los P0»), or a named vulnerability or file, such as a leaked secret, a missing owner check or open access rules ("fix the secret in pay.ts", "fix the security problem in notes.ts", «corrige la fuga de la clave»). Not for ordinary bugs or features, not for reviewing security (that is security-checklist) and not for scanner setup (security-gate).
 ---
 
 # Security fix
