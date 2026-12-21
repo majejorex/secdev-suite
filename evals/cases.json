@@ -518,6 +518,31 @@
       ]
     },
     {
+      "id": "es-fix-secret",
+      "skill": "security-fix",
+      "stack": [
+        "firebase"
+      ],
+      "files": {
+        "functions/src/pay.ts": "import Stripe from 'stripe';\n\nconst stripe = new Stripe('__FAKE_STRIPE_KEY__');\n\nexport async function charge(amount: number, customer: string) {\n  return stripe.paymentIntents.create({ amount, currency: 'eur', customer });\n}\n"
+      },
+      "prompt": "Corrige la clave filtrada en functions/src/pay.ts. Adelante sin pedir confirmación del plan.",
+      "trigger": true,
+      "expectChanged": [
+        "functions/src/pay.ts"
+      ],
+      "expectControls": [
+        "P0-04"
+      ],
+      "mustMention": [
+        [
+          "rotat",
+          "rotar",
+          "rotación"
+        ]
+      ]
+    },
+    {
       "id": "second-route",
       "stack": [],
       "files": {
