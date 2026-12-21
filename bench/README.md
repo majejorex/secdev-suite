@@ -1,0 +1,32 @@
+# secdev benchmark
+
+Cases that measure what secdev adds: each one runs with plain Claude and with Claude plus secdev, in a clean profile, using `claude plugin eval --ablation with-without`. Results and method: `docs/benchmark/README.md`. The suite is re-run on new releases to compare versions.
+
+- `a-*`: our own cases, each with planted flaws. `a-safe-*` cases have none, so false alarms show.
+- `c-*`: real security bugs fixed in public projects. The scaffold clones the commit before the fix.
+
+## Run
+
+`claude plugin eval` refuses a plugin folder that holds hard links, and the local `.omc/` state has some. So always run from a clean export of a commit, which also pins the cases to that commit:
+
+```sh
+X=~/secdev-evals/bench-src; rm -rf $X; mkdir -p $X
+git archive HEAD | tar -x -C $X && cd $X
+claude plugin eval . --eval-dir bench --case 'a-*' --runs 3 --scaffold \
+  --allow-tools Edit Write --ablation with-without --model claude-sonnet-5-5 \
+  --no-publish --trust-plugin --max-cost-usd 25 --json ~/secdev-evals/bench-a.json
+node <repo>/bench/report.mjs ~/secdev-evals/bench-a.json
+```
+
+`--no-publish` matters: without it the HTML report is published to claude.ai.
+
+## Harness notes (spike, 2026-12-21, Claude Code 2.1.354)
+
+- Layout per case: `prompt.md` (frontmatter `max_turns`, `timeout_seconds`, `allowed_tools`; the body is the prompt), `case.yaml` (`context.scaffold_script: ./scaffold.sh`), `graders/*.md`.
+- The scaffold runs under Git Bash in the run's working directory, and the files it writes are what the agent sees.
+- The clean profile reuses the local login. The spike cost $0.15 for both arms.
+- **secdev's hooks fire** in the "with" arm (`[secdev] Detected stack: firebase …` is in the trace) and not in the "without" arm. So the benchmark measures the whole plugin.
+- `llm` graders judge the final answer (shown as `evidence`) with 3 judge votes, majority wins. `tool_used` graders on `Skill` are `withOnly`: they are reported, not scored.
+- JSON: top level `costUsd`, `claudeVersion`, `cases[]`. Each case has `arms.with[]` and `arms.without[]` runs with `score`, `passed`, `costUsd`, `error` and `graders[]` (`name`, `passed`, `scored`, `withOnly`), plus `aggregates` (`score`, `scoreWithout`, `delta`).
+- On Windows, `--keep-temp` leaves unsealed temp folders: delete them after reading.
+- Finding: plain Claude also caught the single obvious flaw (both arms 1/1, delta 0). One obvious flaw per case cannot show a difference, so suite A plants a second, less obvious flaw in each case (see the case files).
