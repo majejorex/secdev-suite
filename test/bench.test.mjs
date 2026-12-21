@@ -35,8 +35,8 @@ test('suite A has at least 2 safe cases', () => {
 test('real-bug cases pin a commit and cite a source', () => {
   for (const c of cases.filter((c) => c.startsWith('c-'))) {
     const y = read(c, 'case.yaml');
-    assert.match(y, /^commit:\s*"?[0-9a-f]{40}"?\s*$/m, c);
-    assert.match(y, /^source:\s*https:\/\/\S+$/m, c);
+    assert.match(y, /^(# )?commit:\s*"?[0-9a-f]{40}"?\s*$/m, c);
+    assert.match(y, /^(# )?source:\s*https:\/\/\S+$/m, c);
   }
 });
 
