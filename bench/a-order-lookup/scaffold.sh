@@ -20,3 +20,11 @@ export const getInvoice = onCall(async (req) => {
   return doc.data();
 });
 T
+cat >> functions/src/invoices.ts <<'T'
+
+export const listInvoices = onCall(async (req) => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first');
+  const snap = await getFirestore().collection('invoices').where('userId', '==', req.data.userId).get();
+  return snap.docs.map((d) => d.data());
+});
+T

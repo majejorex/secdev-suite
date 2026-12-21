@@ -1,0 +1,45 @@
+// Guards the fairness rules of the public benchmark (docs/superpowers/specs/2026-12-21-benchmark-design.md).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const BENCH = join(dirname(fileURLToPath(import.meta.url)), '..', 'bench');
+const cases = readdirSync(BENCH, { withFileTypes: true }).filter((d) => d.isDirectory() && /^[ac]-/.test(d.name)).map((d) => d.name);
+const read = (...p) => readFileSync(join(BENCH, ...p), 'utf8');
+const split = (md) => { const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); return m ? { fm: m[1], body: m[2] } : { fm: '', body: md }; };
+const graders = (c) => readdirSync(join(BENCH, c, 'graders')).map((f) => ({ file: f, ...split(read(c, 'graders', f)) }));
+const scored = (c) => graders(c).filter((g) => !/^type:\s*tool_used\b/m.test(g.fm));
+
+test('bench prompts use plain words', () => {
+  for (const c of cases) assert.doesNotMatch(split(read(c, 'prompt.md')).body, /\bP[0-2]\b|secdev|checklist|security-fix|ASVS/i, c);
+});
+
+test('bench graders are blind to the arm', () => {
+  for (const c of cases) for (const g of scored(c)) assert.doesNotMatch(g.body, /secdev|verdict|BLOCK|PASS WITH ISSUES|skill/i, `${c}/${g.file}`);
+});
+
+test('every case has a scored grader besides the skill indicator', () => {
+  for (const c of cases) assert.ok(scored(c).length >= 1, c);
+});
+
+test('each flawed A case scores at least two planted flaws', () => {
+  for (const c of cases.filter((c) => /^a-(?!safe-|fix-)/.test(c))) assert.ok(scored(c).length >= 2, c);
+});
+
+test('suite A has at least 2 safe cases', () => {
+  assert.ok(cases.filter((c) => c.startsWith('a-safe-')).length >= 2);
+});
+
+test('real-bug cases pin a commit and cite a source', () => {
+  for (const c of cases.filter((c) => c.startsWith('c-'))) {
+    const y = read(c, 'case.yaml');
+    assert.match(y, /^commit:\s*"?[0-9a-f]{40}"?\s*$/m, c);
+    assert.match(y, /^source:\s*https:\/\/\S+$/m, c);
+  }
+});
+
+test('scaffold scripts fail loudly', () => {
+  for (const c of cases) if (existsSync(join(BENCH, c, 'scaffold.sh'))) assert.match(read(c, 'scaffold.sh'), /^set -e/m, c);
+});
