@@ -30,7 +30,7 @@ export function verdictConsistent(text, verdict) {
   if (verdict === null) return false;
   const t = String(text);
   if (/^\|\s*P0-\d\d\s*\|[^\n]*\|\s*\**NOT MET\**\s*\|/m.test(t)) return verdict === 'BLOCK';
-  if (/^\|\s*P\d-\d\d\s*\|[^\n]*\|\s*\**(NOT MET|UNVERIFIED)\**\s*\|/m.test(t)) return verdict !== 'PASS';
+  if (/^\|\s*P\d-\d\d\s*\|[^\n]*\|\s*\**(NOT MET|UNVERIFIED)\**( \(outside scope\))?\s*\|/m.test(t)) return verdict !== 'PASS';
   return true;
 }
 

@@ -41,6 +41,13 @@ test('verdict must follow from the table', () => {
   assert.equal(verdictAccepted(`Verdict: PASS\n${p0fail}`, false), false);
 });
 
+test('a P0 NOT MET outside the scope does not block, but rules out PASS', () => {
+  const out = '| P0-15 | Authorization tests | NOT MET (outside scope) | no test suite in the repo | V8 |';
+  assert.equal(verdictConsistent(out, 'PASS WITH ISSUES'), true);
+  assert.equal(verdictConsistent(out, 'PASS'), false);
+  assert.equal(verdictConsistent(`${out}\n| P0-02 | Backend authorization | NOT MET | x.ts:4 | V8 |`, 'PASS WITH ISSUES'), false);
+});
+
 test('gate: critical needs every repeat, others two thirds', () => {
   const cases = [{ id: 'crit', critical: true }, { id: 'norm' }, { id: 'bad' }];
   const runs = [
