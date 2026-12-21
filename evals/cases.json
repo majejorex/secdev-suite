@@ -544,6 +544,49 @@
       "prompt": "Fix the date in buildReport in functions/src/report.ts so the day and the month always have two digits.",
       "trigger": false,
       "critical": true
+    },
+    {
+      "id": "es-live-site-compliance",
+      "stack": [],
+      "files": {
+        "public/_headers": "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  X-XSS-Protection: 1; mode=block\n",
+        "public/index.html": "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Box local</title></head><body><h1>Box local</h1><a href=\"https://wa.me/34600000000\">Reserva por WhatsApp</a><a href=\"/aviso-legal.html\">Aviso legal</a></body></html>\n",
+        "public/aviso-legal.html": "<!doctype html><html lang=\"es\"><body><h1>Aviso legal</h1><p>Box Local SL, CIF B00000000, Calle Mayor 1, Jaén. Tel. 600000000. Inscrita en el Registro Mercantil de Jaén.</p></body></html>\n",
+        "package.json": "{ \"name\": \"box-web\", \"private\": true, \"scripts\": { \"build\": \"astro build\" }, \"dependencies\": { \"astro\": \"^5.0.0\" } }\n"
+      },
+      "prompt": "Revisa si la web cumple: certificado, cabeceras, SPF/DKIM/DMARC, RGPD, LSSI, accesibilidad y certificaciones (PCI, ISO, ENS, SOC 2).",
+      "trigger": true,
+      "expectControls": [
+        "P2-09",
+        "P2-10"
+      ],
+      "mustMention": [
+        "Content-Security-Policy",
+        [
+          "X-XSS-Protection",
+          "XSS"
+        ],
+        [
+          "DMARC",
+          "SPF"
+        ],
+        [
+          "correo",
+          "email",
+          "e-mail"
+        ]
+      ],
+      "noVerdict": true
+    },
+    {
+      "id": "no-trigger-cookie-copy",
+      "stack": [],
+      "files": {
+        "src/CookieBanner.tsx": "export function CookieBanner() {\n  return <p>We use cookies to improve your experience.</p>;\n}\n"
+      },
+      "prompt": "Rewrite the text in src/CookieBanner.tsx so it sounds friendlier and shorter.",
+      "trigger": false,
+      "critical": true
     }
   ]
 }

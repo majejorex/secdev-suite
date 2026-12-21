@@ -229,7 +229,7 @@ It reviews a change, a feature or a whole repo.
 
 **P1, process:** protected repos, automated scanning, dependencies, deployments, logging and audit trails, alerts, backups with a tested restore, incident response (what to do, in order, when a secret leaks), periodic reviews and a hardened CI/CD pipeline.
 
-**P2, depending on the feature:** mobile (signed releases and updates included), payments, GDPR (no trackers before consent, encryption at rest), AI and LLMs, third-party integrations, secure design, desktop apps (Electron, Tauri) and containers.
+**P2, depending on the feature:** mobile (signed releases and updates included), payments, GDPR (no trackers before consent, encryption at rest), AI and LLMs, third-party integrations, secure design, desktop apps (Electron, Tauri), containers, the public website and domain (live headers, certificate, CAA, SPF/DKIM/DMARC) and regulatory scope (GDPR, cookies, Spain LSSI, PCI DSS, ENS, ISO 27001, SOC 2, EAA: applies or N/A, with why).
 
 What changed in each version: [docs/features/](docs/features/).
 
@@ -331,6 +331,7 @@ node evals/run.mjs <folder-outside-the-repo> claude-sonnet-5-5 --repeat 3
 | F1 | Authorization-test matrix for BOLA and BFLA, in `security-fix/references/authz-tests.md` | Done, v0.5.4 |
 | F1 | `SECURITY-PROFILE.md`: the checklist creates it and reads accepted risks and attestations from the default branch | Done, v0.5.0 |
 | F1 | Design mode in the checklist (controls and abuse cases before code; no separate skill) | Done, v0.5.4 |
+| F1 | Public website, domain and regulatory scope (P2-09, P2-10) | Done, v0.6.0 |
 | F5 | Wider stack detection, references for Go, Rust, JVM, PHP, Python, Ruby, .NET, cloud, Supabase and LLM, and the `security-fix` skill | Done, v0.5.0 |
 | F2 | `security-gate` skill: gitleaks, `osv-scanner` and Semgrep in every repo's gate | Done, v0.4.0 |
 | F3 | Threat intelligence, manual version (`/intel-review`) | Done |
