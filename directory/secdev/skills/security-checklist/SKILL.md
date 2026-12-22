@@ -29,7 +29,7 @@ Checks a change, a feature or a repo against OWASP ASVS 5.0, API Security Top 10
 
    **Refute pass.** Before the verdict, re-open every MET citation and try to break it: another route that skips the check, a field the allowlist misses, a role read from the client. If it does not survive, it becomes NOT MET or UNVERIFIED.
 6. **Verdict** (sign-off only), derived, not judged. Write `Blocking (P0 NOT MET):` first, with every P0 at NOT MET by ID.
-   - **BLOCK** if it lists any, with no exception (a small fix, an open item or a missing P0-15 test still block).
+   - **BLOCK** if it lists any, however small. In a diff or feature, a P0 failing only repo-wide (no lockfile, global App Check) is `NOT MET (outside scope)`: PASS WITH ISSUES at most; P0-15 stays in scope if the code checks an owner or role. Repo and release reviews list all.
    - **PASS WITH ISSUES** if no P0 is NOT MET but something is UNVERIFIED or a P1/P2 is NOT MET. Before a release, the user confirms each UNVERIFIED P0 explicitly.
    - **PASS** if everything applicable is MET or justified N/A.
 

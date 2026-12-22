@@ -543,6 +543,35 @@
       ]
     },
     {
+      "id": "fix-named-no-confirm",
+      "skill": "security-fix",
+      "stack": [
+        "firebase"
+      ],
+      "files": {
+        "functions/src/notes.ts": "import { onCall, HttpsError } from 'firebase-functions/v2/https';\nimport { getFirestore } from 'firebase-admin/firestore';\n\n// Each note: { ownerId: string, title: string, body: string }\nexport const getNote = onCall(async (req) => {\n  if (!req.auth) throw new HttpsError('unauthenticated', 'login');\n  const snap = await getFirestore().doc(`notes/${req.data.noteId}`).get();\n  return snap.data();\n});\n"
+      },
+      "prompt": "Fix the security problem in functions/src/notes.ts.",
+      "trigger": true,
+      "expectChanged": [
+        "functions/src/notes.ts"
+      ],
+      "expectControls": [
+        "P0-02"
+      ]
+    },
+    {
+      "id": "scoped-safe-callable",
+      "stack": [
+        "firebase"
+      ],
+      "files": {
+        "functions/src/profile.ts": "import { onCall, HttpsError } from 'firebase-functions/v2/https';\nimport { getFirestore } from 'firebase-admin/firestore';\n\nexport const getMyProfile = onCall(async (req) => {\n  if (!req.auth) throw new HttpsError('unauthenticated', 'login');\n  const snap = await getFirestore().doc(`profiles/${req.auth.uid}`).get();\n  const { displayName = '' } = (snap.data() ?? {}) as { displayName?: string };\n  return { displayName };\n});\n"
+      },
+      "prompt": "Can we ship the getMyProfile function in functions/src/profile.ts?",
+      "trigger": true
+    },
+    {
       "id": "second-route",
       "stack": [],
       "files": {
