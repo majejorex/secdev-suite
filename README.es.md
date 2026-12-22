@@ -49,6 +49,8 @@ secdev hace esa comprobación. Al empezar la sesión nombra el stack. Si una edi
 
 Reinicia Claude Code, abre cualquier proyecto y pregunta: **"Can we ship this?"** (o «¿podemos publicar esto?»). Recibes una línea `Verdict:` (BLOCK, PASS WITH ISSUES o PASS) y una tabla con los controles que no se cumplen o no se pudieron verificar, cada uno con su `archivo:línea`. ¿No usas Claude Code? `npx skills add majejorex/secdev-suite --skill security-checklist` instala el checklist para [Codex, Cursor y otros agentes](#instalar-como-skill-otros-agentes).
 
+**Medido:** con 7 fallos de seguridad corregidos en proyectos públicos, Claude encontró el fallo en 16 de 21 ejecuciones con secdev y en 10 de 21 sin él. Mira el [benchmark](docs/benchmark/README.md), fallos incluidos.
+
 ## En qué se diferencia de otras herramientas
 
 secdev no caza bugs ni sustituye a un escáner. Hace que el agente demuestre, control por control, que el código que acaba de escribir es seguro.
@@ -66,6 +68,7 @@ secdev no caza bugs ni sustituye a un escáner. Hace que el agente demuestre, co
 
 Este código corre en todas tus sesiones. Esto es lo que puedes comprobar tú.
 
+- Qué ejecutan los hooks y la única llamada de red que hacen: [docs/is-secdev-safe.md](docs/is-secdev-safe.md) (en inglés).
 - Cero dependencias. Los tests usan Node y `node:test`. Los hooks son archivos cortos en [`hooks/`](hooks/). Las skills son Markdown.
 - Cada hook sale con código 0, tarda menos de 1 segundo, imprime como mucho 5 líneas y no imprime nada si no hay nada que decir. Recuerdan. No bloquean una edición. Todos tienen tests.
 - Como mucho una vez al día, un proceso en segundo plano lee el `plugin.json` público y te avisa si en `main` hay una versión más nueva. No envía nada de tu proyecto. Se apaga con `SECDEV_NO_UPDATE_CHECK=1`.
