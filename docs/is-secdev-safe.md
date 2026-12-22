@@ -9,7 +9,7 @@ Two hooks, declared in `hooks/hooks.json`. Both are short Node scripts with no d
 | Hook | When | What it does |
 |---|---|---|
 | `hooks/session-start.mjs` | Session start | Reads the project's manifest files to detect the stack (`hooks/session-start.mjs:9-10`) and prints one line of context. Every error is swallowed (`:11-13`, `:28-30`) and it always ends with `process.exit(0)` (`:39`). |
-| `hooks/post-edit.mjs` | After an Edit or Write | Classifies the edited file with regular expressions (`hooks/post-edit.mjs:24-27`). If it touches something risky, it reminds Claude once per session to run the checklist. It warns and never blocks (`:1-2`). Its only write is an empty marker file per session in the OS temp folder, and markers older than 7 days are deleted (`:7`, `:29-37`). |
+| `hooks/post-edit.mjs` | After an Edit or Write | Classifies the edited file with regular expressions (`hooks/post-edit.mjs:24-27`). If it touches something risky, it reminds Claude once per session to run the checklist. It warns and never blocks (`:1-2`). Its only write is an empty marker file per session in the OS temp folder, and markers older than 7 days are deleted (`:7`, `:11-21`, `:29-37`). |
 
 The skills (`security-checklist`, `security-fix`, `security-gate`) only run when Claude loads them for your request.
 
@@ -37,4 +37,4 @@ The skills (`security-checklist`, `security-fix`, `security-gate`) only run when
 - The hooks use regular expressions: they miss things and sometimes warn on harmless edits.
 - The skills are instructions for Claude. They make a review more thorough and repeatable, not infallible. See `docs/benchmark/README.md` for measured results, failures included.
 
-Last checked against the code: 2026-12-21 (v0.6.1).
+Last checked against the code: 2026-12-22 (v0.6.2).

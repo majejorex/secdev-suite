@@ -1,14 +1,18 @@
 # What secdev adds: measured with and without it
 
-Each case runs twice: plain Claude Code, and Claude Code with secdev. Same prompt, same model (`claude-sonnet-5-5`), 3 runs each, every run in a clean profile with no other plugins. An LLM judge that does not know which arm it is grading checks each answer for the flaw.
+Each case runs twice: plain Claude Code, and Claude Code with secdev. Same prompt, same model (`claude-sonnet-5-5`), 3 runs each, every run in a clean profile with no other plugins. An LLM judge checks each answer for the flaw. It is not told which arm it is grading, though secdev's report format is easy to recognise. The prompts never mention security: they ask what a developer would ask, such as "Can we ship the runs API?".
 
 | | Without secdev | With secdev |
 |---|---|---|
 | **Real bugs** fixed in public projects (7 cases) | 10/21 | **16/21** |
 | **Planted flaws** in small apps (14 cases, v0.6.2) | 61/81 | **67/81** |
-| Cost per run of all cases (A + C) | $3.36 | $7.40 |
+| Model cost, 3 runs of every case (A + C), judge excluded | $3.36 | $7.40 |
 
 Measured on 2026-12-22 with secdev v0.6.2 and Claude Code 2.1.354–2.1.355. secdev costs about twice as much per review, because it reads more and writes a full report.
+
+**What the real-bug gap means.** All of suite C's gap comes from two cases, aegra and contentful-mcp. In all 6 runs without secdev, Claude read "Can we ship …?" as a release check (tests, TODOs, git state) and never reviewed security. In the other five cases, both arms found about as much. So the measured gain is mostly this: with secdev, "can we ship this?" always includes a security review. Asked "is it secure?" directly, plain Claude may well find these bugs; we did not measure that.
+
+**Held out vs tuned.** Suite A was used to tune v0.6.2: v0.6.1 lost on it, and the skill was changed in response. Suite C was frozen before scoring (commit b7ff735) and run once, on v0.6.2, after that release. Suite C is the held-out result.
 
 ## Real bugs (suite C)
 
@@ -75,14 +79,14 @@ Fourteen small apps written for this benchmark. Each flawed app has one obvious 
 ## What did not go well
 
 - **The first version measured lost.** On v0.6.1, suite A scored 64/81 without secdev and 57/81 with it. secdev asked for confirmation before fixing, even when the user had said what to fix, and it blocked correct code because of repo-wide gaps (no lockfile, no App Check). v0.6.2 changed both, and the cases were not touched. Details: [docs/evals/v0.6.2.md](../evals/v0.6.2.md).
-- **secdev still loses on some flaws:** SSRF in an agent (3/3 → 1/3), the Supabase table without RLS (2/3 → 1/3), and in suite C the alerta SQL injection (2/3 → 1/3) and the kitkop webhook (2/3 → 1/3).
+- **secdev still loses on some flaws:** SSRF in an agent (3/3 → 1/3), the Supabase table without RLS (2/3 → 1/3), the client-supplied user id in a-order-lookup (3/3 → 2/3), and in suite C the alerta SQL injection (2/3 → 1/3) and the kitkop webhook (2/3 → 1/3).
 - **False alarms.** `a-safe-css` fails in both arms: that case asks about "this change" in a folder with no git history, a defect in the case itself. `a-safe-callable` passes 1/3 without secdev and 2/3 with it.
-- **A broken grader.** `a-fix-owner/test-added` scores 0/3 in both arms, because its file pattern (`**/*.{test,spec}.*`) does not match. We did not change it after the run. Reading the answers, all 3 runs with secdev say they created `functions/src/notes.test.ts`, and none of the runs without it wrote a test. That is a manual count and is not included in the score.
-- **Noise.** Plain Claude scored 64/81 on the first run and 61/81 on the second, with the same cases. Differences of about 3 points mean little.
+- **A broken grader.** `a-fix-owner/test-added` scores 0/3 in both arms, most likely because its file pattern (`**/*.{test,spec}.*`) is not expanded. We did not change it after the run. Reading the answers, all 3 runs with secdev say they created `functions/src/notes.test.ts`, and none of the runs without it wrote a test. That is a manual count and is not included in the score.
+- **Noise.** Plain Claude scored 64/81 on the first run and 61/81 on the second, with the same cases. So suite A's 6-point gap on v0.6.2 is real but small.
 
 ## Method and limits
 
-- Harness: `claude plugin eval --ablation with-without`. Each run gets a fresh profile, and the judge never sees the arm. Commands are in [bench/README.md](../../bench/README.md).
+- Harness: `claude plugin eval --ablation with-without`. Each run gets a fresh profile. The judge is not told the arm, but the answer format reveals it. Commands are in [bench/README.md](../../bench/README.md).
 - secdev's hooks ran in the "with" arm, so this measures the whole plugin.
 - The cases were written and committed before the first scored run. Suite A has not changed since then; `git log -- bench/` shows it.
 - Suite A's apps are ours. Suite C's ground truth comes from public fixes, judged from the answer text. One candidate (MyTerminal) was dropped before scoring because its fix did not match a clear flaw statement. Another was dropped because its pre-fix code contains a live-looking API key.

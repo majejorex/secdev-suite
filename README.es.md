@@ -49,7 +49,7 @@ secdev hace esa comprobación. Al empezar la sesión nombra el stack. Si una edi
 
 Reinicia Claude Code, abre cualquier proyecto y pregunta: **"Can we ship this?"** (o «¿podemos publicar esto?»). Recibes una línea `Verdict:` (BLOCK, PASS WITH ISSUES o PASS) y una tabla con los controles que no se cumplen o no se pudieron verificar, cada uno con su `archivo:línea`. ¿No usas Claude Code? `npx skills add majejorex/secdev-suite --skill security-checklist` instala el checklist para [Codex, Cursor y otros agentes](#instalar-como-skill-otros-agentes).
 
-**Medido:** con 7 fallos de seguridad corregidos en proyectos públicos, Claude encontró el fallo en 16 de 21 ejecuciones con secdev y en 10 de 21 sin él. Mira el [benchmark](docs/benchmark/README.md), fallos incluidos.
+**Medido:** preguntando solo «¿podemos publicar esto?» sobre 7 fallos de seguridad corregidos en proyectos públicos, Claude encontró el fallo en 16 de 21 ejecuciones con secdev y en 10 de 21 sin él, sobre todo porque sin secdev a menudo no revisaba la seguridad. Mira el [benchmark](docs/benchmark/README.md), fallos incluidos.
 
 ## En qué se diferencia de otras herramientas
 
