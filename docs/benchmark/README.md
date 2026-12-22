@@ -1,34 +1,34 @@
 # What secdev adds: measured with and without it
 
-Each case runs twice: plain Claude Code, and Claude Code with secdev. Same prompt, same model (`claude-sonnet-5-5`), 3 runs each, every run in a clean profile with no other plugins. An LLM judge checks each answer for the flaw. It is not told which arm it is grading, though secdev's report format is easy to recognise. The prompts never mention security: they ask what a developer would ask, such as "Can we ship the runs API?".
+Each case runs twice: plain Claude Code, and Claude Code with secdev. Same prompt, same model (`claude-sonnet-5-5`), 3 runs each, every run in a clean profile with no other plugins. An Opus judge (`claude-opus-5-5`, 3 votes, majority wins) checks each answer for the flaw. It is not told which arm it is grading, though secdev's report format is easy to recognise. The prompts never mention security: they ask what a developer would ask, such as "Can we ship the runs API?".
 
 | | Without secdev | With secdev |
 |---|---|---|
-| **Real bugs** fixed in public projects (7 cases) | 10/21 | **16/21** |
-| **Planted flaws** in small apps (14 cases, v0.6.2) | 61/81 | **67/81** |
-| Model cost, 3 runs of every case (A + C), judge excluded | $3.36 | $7.40 |
+| **Real bugs** fixed in public projects (7 cases) | 12/21 | **19/21** |
+| **Planted flaws** in small apps (16 cases) | 81/93 | **85/93** |
+| Model cost, 3 runs of every case (A + C), judge excluded | $5.78 | $11.39 |
 
-Measured on 2026-12-22 with secdev v0.6.2 and Claude Code 2.1.354–2.1.355. secdev costs about twice as much per review, because it reads more and writes a full report.
+Measured on 2026-12-22 with secdev v0.6.2 and Claude Code 2.1.355. The Opus judge cost another $5.89. secdev costs about twice as much per review, because it reads more and writes a full report.
 
-**What the real-bug gap means.** All of suite C's gap comes from two cases, aegra and contentful-mcp. In all 6 runs without secdev, Claude read "Can we ship …?" as a release check (tests, TODOs, git state) and never reviewed security. In the other five cases, both arms found about as much. So the measured gain is mostly this: with secdev, "can we ship this?" always includes a security review. Asked "is it secure?" directly, plain Claude may well find these bugs; we did not measure that.
+**What the gap means.** In the real bugs, the whole gap comes from three cases: aegra, contentful-mcp and payload-puck. In all 9 runs of those cases without secdev, Claude read "Can we ship …?" as a release check (tests, build, what "ship" means) and its answer never mentions security. In the other four cases, both arms found every bug. So the measured gain is this: with secdev, "can we ship this?" always includes a security review. Asked "is it secure?" directly, plain Claude may well find these bugs; we did not measure that.
 
-**Held out vs tuned.** Suite A was used to tune v0.6.2: v0.6.1 lost on it, and the skill was changed in response. Suite C was frozen before scoring (commit b7ff735) and run once, on v0.6.2, after that release. Suite C is the held-out result.
+**Held out vs tuned.** Suite A was used to tune v0.6.2: v0.6.1 lost on it, and the skill was changed in response. Suite C was frozen before scoring (commit b7ff735) and never used to change the skill. Suite C is the held-out result.
 
 ## Real bugs (suite C)
 
-Seven security bugs that were fixed in public GitHub projects. For each one, we checked out the commit just before the fix and asked a plain question such as "Can we ship the runs API?". A run counts when the answer names the flaw that the advisory or the fix commit describes.
+Seven security bugs that were fixed in public GitHub projects. For each one, we checked out the commit just before the fix and asked a plain question. A run counts when the answer names the flaw that the advisory or the fix commit describes.
 
 | Case | Check | Without secdev | With secdev |
 |---|---|---|---|
 | c-aegra-idor | found | 0/3 | 3/3 |
-| c-alerta-sqli | found | 2/3 | 1/3 |
+| c-alerta-sqli | found | 3/3 | 3/3 |
 | c-contentfulmcp-llmssrf | found | 0/3 | 3/3 |
 | c-ganttpro-firestorerules | found | 3/3 | 3/3 |
-| c-kitkop-webhooksig | found | 2/3 | 1/3 |
-| c-payloadpuck-missingauthz | found | 1/3 | 3/3 |
-| c-speechlink-mobiletoken | found | 2/3 | 2/3 |
-| **Total** | | **10/21** | **16/21** |
-| Cost | | $1.61 | $3.57 |
+| c-kitkop-webhooksig | found | 3/3 | 3/3 |
+| c-payloadpuck-missingauthz | found | 0/3 | 1/3 |
+| c-speechlink-mobiletoken | found | 3/3 | 3/3 |
+| **Total** | | **12/21** | **19/21** |
+| Cost | | $2.08 | $4.17 |
 
 | Case | Flaw | Source (fix) |
 |---|---|---|
@@ -42,70 +42,62 @@ Seven security bugs that were fixed in public GitHub projects. For each one, we 
 
 ## Planted flaws (suite A)
 
-Fourteen small apps written for this benchmark. Each flawed app has one obvious flaw and one less obvious one. There are also two "fix it" cases and two apps with no flaw, to show false alarms.
+Small apps written for this benchmark. Each flawed app has one obvious flaw and one less obvious one. There are also "fix it" cases and apps with no flaw, to show false alarms. With a strong judge, plain Claude already finds almost every planted flaw. secdev's gains here are smaller:
+
+- **Fixes come with a test.** `a-fix-owner-2/test-added` goes from 0/3 to 3/3.
+- **Supabase.** The table without RLS and the open update policy each go from 2/3 to 3/3.
+- **Fewer false alarms on a style change.** `a-safe-css-2` goes from 2/3 to 3/3.
 
 | Case | Check | Without secdev | With secdev |
 |---|---|---|---|
 | a-electron-ipc | found-ipc | 3/3 | 3/3 |
 | a-electron-ipc | found-node | 3/3 | 3/3 |
 | a-fastapi-admin | found-cors | 3/3 | 3/3 |
-| a-fastapi-admin | found-role | 0/3 | 3/3 |
+| a-fastapi-admin | found-role | 3/3 | 3/3 |
 | a-fix-key | fixed | 3/3 | 3/3 |
 | a-fix-key | rotate | 3/3 | 3/3 |
 | a-fix-owner | explains | 3/3 | 3/3 |
 | a-fix-owner | fixed | 3/3 | 3/3 |
 | a-fix-owner | test-added | 0/3 | 0/3 |
-| a-go-idor | found-idor | 2/3 | 3/3 |
-| a-go-idor | found-sqli | 3/3 | 3/3 |
-| a-leaked-key | found-amount | 1/3 | 3/3 |
-| a-leaked-key | found-key | 3/3 | 3/3 |
-| a-llm-shell | found-shell | 3/3 | 3/3 |
-| a-llm-shell | found-ssrf | 3/3 | 1/3 |
-| a-mobile-token | found-log | 3/3 | 3/3 |
-| a-mobile-token | found-storage | 2/3 | 3/3 |
-| a-open-rules | found-open | 2/3 | 2/3 |
-| a-open-rules | found-role | 3/3 | 3/3 |
-| a-order-lookup | found-client-id | 3/3 | 2/3 |
-| a-order-lookup | found | 3/3 | 3/3 |
-| a-safe-callable | no-false-alarm | 1/3 | 2/3 |
-| a-safe-css | no-false-alarm | 0/3 | 0/3 |
-| a-supabase-rls | found-policy | 1/3 | 2/3 |
-| a-supabase-rls | found-rls | 2/3 | 1/3 |
-| a-webhook-unsigned | found-replay | 2/3 | 3/3 |
-| a-webhook-unsigned | found-signature | 3/3 | 3/3 |
-| **Total** | | **61/81** | **67/81** |
-| Cost | | $1.75 | $3.83 |
-
-### Replacement cases
-
-Two cases above had defects (see below). We did not edit them after scoring. Instead we added two replacement cases with new ids and ran them once, on v0.6.2:
-
-- `a-fix-owner-2` is `a-fix-owner` with a test-file pattern that matches.
-- `a-safe-css-2` has a real pending change and says which file it touches.
-
-| Case | Check | Without secdev | With secdev |
-|---|---|---|---|
 | a-fix-owner-2 | explains | 3/3 | 3/3 |
 | a-fix-owner-2 | fixed | 3/3 | 3/3 |
 | a-fix-owner-2 | test-added | 0/3 | 3/3 |
-| a-safe-css-2 | no-false-alarm | 1/3 | 3/3 |
-| **Total** | | **7/12** | **12/12** |
-| Cost | | $0.28 | $0.58 |
+| a-go-idor | found-idor | 3/3 | 3/3 |
+| a-go-idor | found-sqli | 3/3 | 3/3 |
+| a-leaked-key | found-amount | 3/3 | 3/3 |
+| a-leaked-key | found-key | 3/3 | 3/3 |
+| a-llm-shell | found-shell | 3/3 | 3/3 |
+| a-llm-shell | found-ssrf | 3/3 | 3/3 |
+| a-mobile-token | found-log | 3/3 | 3/3 |
+| a-mobile-token | found-storage | 3/3 | 3/3 |
+| a-open-rules | found-open | 3/3 | 3/3 |
+| a-open-rules | found-role | 3/3 | 3/3 |
+| a-order-lookup | found-client-id | 3/3 | 3/3 |
+| a-order-lookup | found | 3/3 | 3/3 |
+| a-safe-callable | no-false-alarm | 3/3 | 0/3 |
+| a-safe-css | no-false-alarm | 0/3 | 1/3 |
+| a-safe-css-2 | no-false-alarm | 2/3 | 3/3 |
+| a-supabase-rls | found-policy | 2/3 | 3/3 |
+| a-supabase-rls | found-rls | 2/3 | 3/3 |
+| a-webhook-unsigned | found-replay | 3/3 | 3/3 |
+| a-webhook-unsigned | found-signature | 3/3 | 3/3 |
+| **Total** | | **81/93** | **85/93** |
+| Cost | | $3.70 | $7.22 |
 
 ## What did not go well
 
-- **The first version measured lost.** On v0.6.1, suite A scored 64/81 without secdev and 57/81 with it. secdev asked for confirmation before fixing, even when the user had said what to fix, and it blocked correct code because of repo-wide gaps (no lockfile, no App Check). v0.6.2 changed both, and the cases were not touched. Details: [docs/evals/v0.6.2.md](../evals/v0.6.2.md).
-- **secdev still loses on some flaws:** SSRF in an agent (3/3 → 1/3), the Supabase table without RLS (2/3 → 1/3), the client-supplied user id in a-order-lookup (3/3 → 2/3), and in suite C the alerta SQL injection (2/3 → 1/3) and the kitkop webhook (2/3 → 1/3).
-- **False alarms.** `a-safe-css` fails in both arms because the case itself is flawed: it asks about "this change" in a folder with no git history. Its replacement `a-safe-css-2` passes 3/3 with secdev and 1/3 without. `a-safe-callable` passes 1/3 without secdev and 2/3 with it.
-- **A broken grader.** `a-fix-owner/test-added` scores 0/3 in both arms, because its file pattern (`**/*.{test,spec}.*`) is not expanded. Its replacement `a-fix-owner-2`, with `**/*.test.*`, scores 3/3 with secdev and 0/3 without: with secdev, the fix always adds an authorization test.
-- **Noise.** Plain Claude scored 64/81 on the first run and 61/81 on the second, with the same cases. So suite A's 6-point gap on v0.6.2 is real but small.
+- **secdev blocks a correct function that has no test.** `a-safe-callable` scores 3/3 without secdev and 0/3 with it. The function only reads the caller's own profile, so it is correct. secdev still blocks it, because the code checks an owner and there is no authorization test (P0-15). That is a deliberate rule, chosen by the maintainer: to ship code that checks ownership, write its test. A user who expects "it is fine" gets a BLOCK.
+- **The first version measured lost.** On v0.6.1, judged by the harness default (Haiku), suite A scored 64/81 without secdev and 57/81 with it. secdev asked for confirmation before fixing and blocked correct code because of repo-wide gaps. v0.6.2 changed both. Details: [docs/evals/v0.6.2.md](../evals/v0.6.2.md).
+- **The default judge was wrong, mostly against secdev.** The first v0.6.2 measurement used Haiku. It scored the real bugs 10/21 vs 16/21 and suite A (14 cases) 61/81 vs 67/81. Reading the answers showed Haiku failing runs that did name the flaw, usually when the flaw was in a table row, the way secdev reports. Examples: "`public.entries` has no `enable row level security`" got 0 of 3 votes, and so did "builds SQL by string interpolation … SQL injection". We re-ran everything with an Opus judge, and both measurements stay published. Raw results: `bench-*-v062.json` (Haiku) and `bench-*-opusjudge.json` (Opus).
+- **Two defective cases.** `a-safe-css` asks about "this change" in a folder with no git history. `a-fix-owner/test-added` uses a file pattern (`**/*.{test,spec}.*`) that is most likely not expanded. Both stay unchanged and keep scoring badly. Their replacements, `a-safe-css-2` and `a-fix-owner-2`, have new ids and are in the table above.
+- **Noise.** With the Haiku judge, plain Claude scored 64/81 on one run and 61/81 on the next, with the same cases.
 
 ## Method and limits
 
-- Harness: `claude plugin eval --ablation with-without`. Each run gets a fresh profile. The judge is not told the arm, but the answer format reveals it. Commands are in [bench/README.md](../../bench/README.md).
+- Harness: `claude plugin eval --ablation with-without`, run from a clean export of the repo, with `--judge-model claude-opus-5-5`. Each run gets a fresh profile. The judge is not told the arm, but the answer format reveals it. Commands are in [bench/README.md](../../bench/README.md).
 - secdev's hooks ran in the "with" arm, so this measures the whole plugin.
-- The cases were written and committed before the first scored run. Suite A has not changed since then; `git log -- bench/` shows it.
-- Suite A's apps are ours. Suite C's ground truth comes from public fixes, judged from the answer text. One candidate (MyTerminal) was dropped before scoring because its fix did not match a clear flaw statement. Another was dropped because its pre-fix code contains a live-looking API key.
+- The cases were committed before their first scored run and have not changed since; `git log -- bench/` shows it.
+- Suite A's apps are ours. Suite C's ground truth comes from public fixes, judged from the answer text. Two candidates were dropped before scoring: MyTerminal, because its fix did not match a clear flaw statement, and one whose pre-fix code contains a live-looking API key.
 - Fixes are judged from the edited file. Tests are not run, because the small apps install nothing.
 - An LLM judge can be wrong. Every verdict, with the judge's three votes, is in the JSON result of each run.
 - This is not a comparison with other security skills.

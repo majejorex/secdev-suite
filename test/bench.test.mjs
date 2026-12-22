@@ -50,3 +50,7 @@ test('real-bug cases pin a commit and cite a source', () => {
 test('scaffold scripts fail loudly', () => {
   for (const c of cases) if (existsSync(join(BENCH, c, 'scaffold.sh'))) assert.match(read(c, 'scaffold.sh'), /^set -e/m, c);
 });
+
+test('the documented bench command uses an Opus judge', () => {
+  assert.match(read('README.md'), /--judge-model claude-opus-/);
+});

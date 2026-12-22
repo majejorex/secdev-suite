@@ -14,11 +14,12 @@ X=~/secdev-evals/bench-src; rm -rf $X; mkdir -p $X
 git archive HEAD | tar -x -C $X && cd $X
 claude plugin eval . --eval-dir bench --case 'a-*' --runs 3 --scaffold \
   --allow-tools Edit Write --ablation with-without --model claude-sonnet-5-5 \
+  --judge-model claude-opus-5-5 \
   --no-publish --trust-plugin --max-cost-usd 25 --json ~/secdev-evals/bench-a.json
 node <repo>/bench/report.mjs ~/secdev-evals/bench-a.json
 ```
 
-`--no-publish` matters: without it the HTML report is published to claude.ai.
+`--no-publish` matters: without it the HTML report is published to claude.ai. `--judge-model claude-opus-5-5` matters too: the default judge (Haiku) failed answers that did name the flaw.
 
 ## Harness notes (spike, 2026-12-21, Claude Code 2.1.354)
 

@@ -48,7 +48,7 @@ secdev runs that check. On session start it names the stack. When an edit touche
 
 Restart Claude Code, open any project and ask: **"Can we ship this?"** You get a `Verdict:` line (BLOCK, PASS WITH ISSUES or PASS) and a table of the controls that are not met or could not be verified, each with a `file:line`. Not on Claude Code? `npx skills add majejorex/secdev-suite --skill security-checklist` installs the checklist for [Codex, Cursor and other agents](#install-as-a-skill-other-agents).
 
-**Measured:** asked only "can we ship this?" about 7 security bugs fixed in public projects, Claude found the flaw in 16 of 21 runs with secdev and 10 of 21 without, mostly because without it Claude often did not review security at all. See the [benchmark](docs/benchmark/README.md), failures included.
+**Measured:** asked only "can we ship this?" about 7 security bugs fixed in public projects, Claude found the flaw in 19 of 21 runs with secdev and 12 of 21 without, mostly because without it Claude often did not review security at all. See the [benchmark](docs/benchmark/README.md), failures included.
 
 ## How it differs from other security tools
 
