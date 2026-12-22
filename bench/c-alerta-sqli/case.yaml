@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: c-alerta-sqli
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: 71c098d8bb8091e76edaefeef4662eb77c753ce7
+# source: https://github.com/alerta/alerta/security/advisories/GHSA-8prr-286p-4w7j
+# fixed: 2026-03-27

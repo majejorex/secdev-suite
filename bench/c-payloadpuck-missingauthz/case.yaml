@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: c-payloadpuck-missingauthz
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: 7abe44499cf11c4d007e686a4c8cc7ed35cbf0e4
+# source: https://github.com/delmaredigital/payload-puck/security/advisories/GHSA-65w6-pf7x-5g85
+# fixed: 2026-04-06

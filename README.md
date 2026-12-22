@@ -48,6 +48,8 @@ secdev runs that check. On session start it names the stack. When an edit touche
 
 Restart Claude Code, open any project and ask: **"Can we ship this?"** You get a `Verdict:` line (BLOCK, PASS WITH ISSUES or PASS) and a table of the controls that are not met or could not be verified, each with a `file:line`. Not on Claude Code? `npx skills add majejorex/secdev-suite --skill security-checklist` installs the checklist for [Codex, Cursor and other agents](#install-as-a-skill-other-agents).
 
+**Measured:** asked only "can we ship this?" about 7 security bugs fixed in public projects, Claude found the flaw in 16 of 21 runs with secdev and 10 of 21 without, mostly because without it Claude often did not review security at all. See the [benchmark](docs/benchmark/README.md), failures included.
+
 ## How it differs from other security tools
 
 secdev does not hunt for bugs and does not replace a scanner. It makes the agent prove, per control, that the code it just wrote is safe.
@@ -65,6 +67,7 @@ Use them together. A scanner finds bugs in code that exists; secdev checks the c
 
 This code runs in every session. Here is what you can check yourself.
 
+- What the hooks run and the one network call they make: [docs/is-secdev-safe.md](docs/is-secdev-safe.md).
 - Zero dependencies. Tests use Node and `node:test`. The hooks are short files in [`hooks/`](hooks/). The skills are Markdown.
 - Each hook exits 0, finishes in under 1 second, prints at most 5 lines, and prints nothing when it has nothing to say. Hooks remind. They do not block an edit. Every hook has tests.
 - At most once a day, a background process reads the public `plugin.json` and tells you if a newer version is on `main`. It sends nothing about your project. Set `SECDEV_NO_UPDATE_CHECK=1` to turn that off.
