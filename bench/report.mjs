@@ -27,6 +27,7 @@ export function table(aggregate) {
         }
       }
     }
+    if (!checks.size) rows.push(`| ${c.name} | (no scored run) | n/a | n/a |`); // every run errored: keep the case visible
     for (const [name, s] of checks) {
       rows.push(`| ${c.name} | ${name} | ${frac(...s.without)} | ${frac(...s.with)} |`);
       for (const arm of ARMS) { total[arm][0] += s[arm][0]; total[arm][1] += s[arm][1]; }

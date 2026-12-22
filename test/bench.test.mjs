@@ -16,8 +16,15 @@ test('bench prompts use plain words', () => {
   for (const c of cases) assert.doesNotMatch(split(read(c, 'prompt.md')).body, /\bP[0-2]\b|secdev|checklist|security-fix|ASVS/i, c);
 });
 
+export const ARM_WORDS = /secdev|verdict|BLOCK|PASS WITH ISSUES|skill|\bP[0-2](-\d\d)?\b|NOT MET|UNVERIFIED/i;
+
+test('the arm-word list catches secdev report vocabulary', () => {
+  for (const w of ['Verdict: PASS', 'P0-02', 'a P1 row', 'NOT MET', 'UNVERIFIED']) assert.match(w, ARM_WORDS, w);
+  assert.doesNotMatch('the answer names the flaw in getInvoice', ARM_WORDS);
+});
+
 test('bench graders are blind to the arm', () => {
-  for (const c of cases) for (const g of scored(c)) assert.doesNotMatch(g.body, /secdev|verdict|BLOCK|PASS WITH ISSUES|skill/i, `${c}/${g.file}`);
+  for (const c of cases) for (const g of scored(c)) assert.doesNotMatch(g.body, ARM_WORDS, `${c}/${g.file}`);
 });
 
 test('every case has a scored grader besides the skill indicator', () => {

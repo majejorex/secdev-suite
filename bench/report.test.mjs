@@ -41,3 +41,11 @@ test('cost row sums each arm', () => {
   const md = table(agg([{ name: 'a-c', arms: { without: [run([g('found', true)], 0.25)], with: [run([g('found', true)], 0.5)] } }]));
   assert.match(md, /\| Cost \| \| \$0\.25 \| \$0\.50 \|/);
 });
+
+test('a case whose every run errored still gets a row', () => {
+  const md = table(agg([{ name: 'a-dead', arms: {
+    without: [{ costUsd: 0, error: 'timeout', graders: [g('found', false)] }],
+    with: [{ costUsd: 0, error: 'timeout', graders: [g('found', false)] }],
+  } }]));
+  assert.match(md, /\| a-dead \| \(no scored run\) \| n\/a \| n\/a \|/);
+});
