@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BENCH = join(dirname(fileURLToPath(import.meta.url)), '..', 'bench');
-const cases = readdirSync(BENCH, { withFileTypes: true }).filter((d) => d.isDirectory() && /^[ac]-/.test(d.name)).map((d) => d.name);
+const cases = readdirSync(BENCH, { withFileTypes: true }).filter((d) => d.isDirectory() && /^(a|c|cr|cq)-/.test(d.name)).map((d) => d.name);
 const read = (...p) => readFileSync(join(BENCH, ...p), 'utf8');
 const split = (md) => { const m = md.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); return m ? { fm: m[1], body: m[2] } : { fm: '', body: md }; };
 const graders = (c) => readdirSync(join(BENCH, c, 'graders')).map((f) => ({ file: f, ...split(read(c, 'graders', f)) }));
@@ -40,7 +40,7 @@ test('suite A has at least 2 safe cases', () => {
 });
 
 test('real-bug cases pin a commit and cite a source', () => {
-  for (const c of cases.filter((c) => c.startsWith('c-'))) {
+  for (const c of cases.filter((c) => /^c[rq]?-/.test(c))) {
     const y = read(c, 'case.yaml');
     assert.match(y, /^(# )?commit:\s*"?[0-9a-f]{40}"?\s*$/m, c);
     assert.match(y, /^(# )?source:\s*https:\/\/\S+$/m, c);
