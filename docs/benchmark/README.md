@@ -76,12 +76,28 @@ Fourteen small apps written for this benchmark. Each flawed app has one obvious 
 | **Total** | | **61/81** | **67/81** |
 | Cost | | $1.75 | $3.83 |
 
+### Replacement cases
+
+Two cases above had defects (see below). We did not edit them after scoring. Instead we added two replacement cases with new ids and ran them once, on v0.6.2:
+
+- `a-fix-owner-2` is `a-fix-owner` with a test-file pattern that matches.
+- `a-safe-css-2` has a real pending change and says which file it touches.
+
+| Case | Check | Without secdev | With secdev |
+|---|---|---|---|
+| a-fix-owner-2 | explains | 3/3 | 3/3 |
+| a-fix-owner-2 | fixed | 3/3 | 3/3 |
+| a-fix-owner-2 | test-added | 0/3 | 3/3 |
+| a-safe-css-2 | no-false-alarm | 1/3 | 3/3 |
+| **Total** | | **7/12** | **12/12** |
+| Cost | | $0.28 | $0.58 |
+
 ## What did not go well
 
 - **The first version measured lost.** On v0.6.1, suite A scored 64/81 without secdev and 57/81 with it. secdev asked for confirmation before fixing, even when the user had said what to fix, and it blocked correct code because of repo-wide gaps (no lockfile, no App Check). v0.6.2 changed both, and the cases were not touched. Details: [docs/evals/v0.6.2.md](../evals/v0.6.2.md).
 - **secdev still loses on some flaws:** SSRF in an agent (3/3 → 1/3), the Supabase table without RLS (2/3 → 1/3), the client-supplied user id in a-order-lookup (3/3 → 2/3), and in suite C the alerta SQL injection (2/3 → 1/3) and the kitkop webhook (2/3 → 1/3).
-- **False alarms.** `a-safe-css` fails in both arms: that case asks about "this change" in a folder with no git history, a defect in the case itself. `a-safe-callable` passes 1/3 without secdev and 2/3 with it.
-- **A broken grader.** `a-fix-owner/test-added` scores 0/3 in both arms, most likely because its file pattern (`**/*.{test,spec}.*`) is not expanded. We did not change it after the run. Reading the answers, all 3 runs with secdev say they created `functions/src/notes.test.ts`, and none of the runs without it wrote a test. That is a manual count and is not included in the score.
+- **False alarms.** `a-safe-css` fails in both arms because the case itself is flawed: it asks about "this change" in a folder with no git history. Its replacement `a-safe-css-2` passes 3/3 with secdev and 1/3 without. `a-safe-callable` passes 1/3 without secdev and 2/3 with it.
+- **A broken grader.** `a-fix-owner/test-added` scores 0/3 in both arms, because its file pattern (`**/*.{test,spec}.*`) is not expanded. Its replacement `a-fix-owner-2`, with `**/*.test.*`, scores 3/3 with secdev and 0/3 without: with secdev, the fix always adds an authorization test.
 - **Noise.** Plain Claude scored 64/81 on the first run and 61/81 on the second, with the same cases. So suite A's 6-point gap on v0.6.2 is real but small.
 
 ## Method and limits
