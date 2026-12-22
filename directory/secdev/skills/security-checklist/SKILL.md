@@ -95,6 +95,7 @@ Design omits `Verdict:` and `Hunt:`. Sign-off writes both. Each ID is written in
 ```
 Blocking (P0 NOT MET): <IDs, or none>
 Verdict: BLOCK | PASS WITH ISSUES | PASS
+Hunt: not done
 Scope: <what>   Stack: <tags>   Standards: <ASVS/API/MASVS>
 
 | ID | Control | Status | Evidence | Standard |
@@ -103,7 +104,6 @@ Scope: <what>   Stack: <tags>   Standards: <ASVS/API/MASVS>
 
 MET: P0-02 and P0-03 functions/src/x.ts:40 (client id)
 N/A: P0-13 no Set-Cookie or cookies() in the repo
-Hunt: not done
 Not checked: <left out, and why>
 ```
 
