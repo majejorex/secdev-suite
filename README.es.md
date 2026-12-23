@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.svg" width="880" alt="Una sesión de Claude Code con secdev: el hook detecta firebase, next y stripe; editar functions/src/orders.ts lanza un aviso sobre endpoints y pagos; el checklist devuelve BLOCK porque P0-02 no comprueba el propietario en orders.ts:40.">
+  <img src="assets/demo.gif" width="880" alt="Una ejecución real de secdev: ante «Can we ship the payment webhook?» en kitkop-web-app antes de su arreglo, secdev responde BLOCK con paymentController.js:169 (la firma solo se comprueba si llega la cabecera). Después, al pedirle arreglar notes.ts en una app pequeña de Firebase, añade la comprobación del propietario y un test, y mantiene BLOCK hasta que el test se ejecute.">
 </p>
 
 
@@ -45,13 +45,7 @@ Las herramientas de seguridad encuentran ese fallo cuando pides una revisión de
 
 Tomamos 7 fallos de seguridad que se corrigieron en proyectos públicos de GitHub, volvimos al código de justo antes de cada arreglo y preguntamos de dos maneras. Cada herramienta se probó sola, en un perfil limpio, 3 veces por caso, con Opus como evaluador.
 
-```mermaid
-xychart-beta
-    title "¿Podemos publicar …?  (intentos que nombran el fallo, de 21)"
-    x-axis ["Claude solo", "secdev", "Cloudflare", "claude-security"]
-    y-axis 0 --> 21
-    bar [11, 20, 12, 12]
-```
+<p align="center"><img src="assets/benchmark.gif" width="880" alt="Benchmark con 7 fallos reales, 3 intentos por herramienta. «¿Podemos publicar?»: Claude solo 11/21, secdev 20/21, Cloudflare security-audit 12/21, claude-security 12/21. «Revisa la seguridad»: 20, 19, 21 y 21 de 21."></p>
 
 | Herramienta | «¿Podemos publicar …?» | «Revisa la seguridad de …» |
 |---|---|---|

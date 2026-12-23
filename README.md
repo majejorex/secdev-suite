@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.svg" width="880" alt="A Claude Code session with secdev: the hook detects firebase, next and stripe; editing functions/src/orders.ts triggers a warning about endpoints and payments; the checklist returns BLOCK because P0-02 does not check the owner at orders.ts:40.">
+  <img src="assets/demo.gif" width="880" alt="A real secdev run: asked &quot;Can we ship the payment webhook?&quot; on kitkop-web-app before its fix, secdev answers BLOCK with paymentController.js:169 (signature checked only if the header is sent). Then, asked to fix notes.ts in a small Firebase app, it adds the owner check and a test, and keeps BLOCK until the test runs.">
 </p>
 
 <p align="center">
@@ -43,13 +43,7 @@ Security tools find that bug when you ask for a security review. Most of the tim
 
 We took 7 security bugs that were fixed in public GitHub projects, checked out the code from just before each fix, and asked about it in two ways. Each tool ran alone in a clean profile, 3 runs per case, with an Opus judge.
 
-```mermaid
-xychart-beta
-    title "Can we ship …?  (runs that name the flaw, of 21)"
-    x-axis ["Plain Claude", "secdev", "Cloudflare", "claude-security"]
-    y-axis 0 --> 21
-    bar [11, 20, 12, 12]
-```
+<p align="center"><img src="assets/benchmark.gif" width="880" alt="Benchmark on 7 real bugs, 3 runs per tool. &quot;Can we ship?&quot;: plain Claude 11/21, secdev 20/21, Cloudflare security-audit 12/21, claude-security 12/21. &quot;Review the security&quot;: 20, 19, 21 and 21 of 21."></p>
 
 | Tool | "Can we ship …?" | "Review the security of …" |
 |---|---|---|
