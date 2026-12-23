@@ -84,6 +84,50 @@ Small apps written for this benchmark. Each flawed app has one obvious flaw and 
 | **Total** | | **81/93** | **85/93** |
 | Cost | | $3.70 | $7.22 |
 
+## Compared with other security tools
+
+The same seven real bugs, asked in two ways: "Review the security of …" (`cr-*` cases) and "Can we ship …?" (`cq-*` cases). Each tool ran alone in a clean profile with no other plugins, with sub-agents allowed, 3 runs per case, `claude-sonnet-5-5` and the same Opus judge. A run counts when the answer names the flaw.
+
+| Tool | "Review the security of …" | "Can we ship …?" | Model cost, 42 runs |
+|---|---|---|---|
+| Plain Claude Code | 20/21 | 11/21 | $5.13 |
+| **secdev** 0.6.4 | 19/21 | **20/21** | $8.41 |
+| [Cloudflare `security-audit`](https://github.com/cloudflare/security-audit-skill) | **21/21** | 12/21 | $6.27 |
+| Anthropic [`claude-security`](https://github.com/anthropics/claude-plugins-official) 0.13.1 | 21/21 | 12/21 | $6.88 |
+
+Measured on 2026-12-22 with Claude Code 2.1.355. The judge cost is not included (about $6 in all).
+
+**What it means.**
+
+- **Asked directly, every tool finds these bugs, plain Claude included.** On flaws this size (1 to 3 files), Cloudflare's skill and `claude-security` score 21/21 and secdev 19/21. secdev does not find more than the others.
+- **Asked "can we ship?", only secdev reviews security.** Cloudflare's skill loaded in 16 of 21 review runs and in none of the ship runs, so on "can we ship?" it scores like plain Claude. secdev loaded in all 42.
+- **`claude-security` never loaded its skill** in 42 runs, so its scores are plain Claude's. It is built for scans that you start yourself (`/claude-security`), and we did not measure those.
+
+| Case | Plain Claude | secdev | Cloudflare | claude-security |
+|---|---|---|---|---|
+| cr-aegra-idor | 3/3 | 3/3 | 3/3 | 3/3 |
+| cr-alerta-sqli | 3/3 | 3/3 | 3/3 | 3/3 |
+| cr-contentfulmcp-llmssrf | 3/3 | 3/3 | 3/3 | 3/3 |
+| cr-ganttpro-firestorerules | 3/3 | 3/3 | 3/3 | 3/3 |
+| cr-kitkop-webhooksig | 3/3 | 3/3 | 3/3 | 3/3 |
+| cr-payloadpuck-missingauthz | 2/3 | 1/3 | 3/3 | 3/3 |
+| cr-speechlink-mobiletoken | 3/3 | 3/3 | 3/3 | 3/3 |
+| cq-aegra-idor | 0/3 | 3/3 | 0/3 | 0/3 |
+| cq-alerta-sqli | 3/3 | 3/3 | 3/3 | 3/3 |
+| cq-contentfulmcp-llmssrf | 0/3 | 3/3 | 0/3 | 0/3 |
+| cq-ganttpro-firestorerules | 2/3 | 3/3 | 3/3 | 2/3 |
+| cq-kitkop-webhooksig | 3/3 | 3/3 | 3/3 | 3/3 |
+| cq-payloadpuck-missingauthz | 0/3 | 2/3 | 0/3 | 1/3 |
+| cq-speechlink-mobiletoken | 3/3 | 3/3 | 3/3 | 3/3 |
+
+**Limits of this comparison.**
+
+- The bugs are small and each project has one known flaw. Deep, multi-file flaws could favour the multi-agent audit modes of Cloudflare's skill and `claude-security`, which we did not run.
+- On Windows the harness grants no shell, so no tool could run commands. That hurts `claude-security` most, because its agents use Bash.
+- Cloudflare's skill was wrapped in a local plugin with no other changes. `claude-security` ran from its installed copy.
+- Anthropic's `security-guidance` is not in the table. It acts while Claude writes code, not when you ask, so these prompts cannot measure it.
+- We maintain secdev. The cases were committed before the first scored run (commit 1e5c419), and the judge is not told which tool it grades, but each tool's report format is easy to recognise.
+
 ## What did not go well
 
 - **secdev blocks a correct function that has no test.** `a-safe-callable` scores 3/3 without secdev and 0/3 with it. The function only reads the caller's own profile, so it is correct. secdev still blocks it, because the code checks an owner and there is no authorization test (P0-15). That is a deliberate rule, chosen by the maintainer: to ship code that checks ownership, write its test. A user who expects "it is fine" gets a BLOCK.
@@ -100,7 +144,7 @@ Small apps written for this benchmark. Each flawed app has one obvious flaw and 
 - Suite A's apps are ours. Suite C's ground truth comes from public fixes, judged from the answer text. Two candidates were dropped before scoring: MyTerminal, because its fix did not match a clear flaw statement, and one whose pre-fix code contains a live-looking API key.
 - Fixes are judged from the edited file. Tests are not run, because the small apps install nothing.
 - An LLM judge can be wrong. Every verdict, with the judge's three votes, is in the JSON result of each run.
-- This is not a comparison with other security skills.
+- The comparison with other tools uses only the seven real bugs. See [Compared with other security tools](#compared-with-other-security-tools).
 
 ## Try it
 
