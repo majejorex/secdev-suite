@@ -56,7 +56,7 @@ Standard: ASVS 5.0 chapter (V), API Top 10 2023 risk (API) or MASVS 2.1 control.
 | P0-13 | **CSRF and SSRF** | SameSite and a CSRF token where the session is a cookie; outbound URLs on an allowlist, no internal IPs or cloud metadata | V3.5, V1.3, API7 |
 | P0-14 | **Protected files** | Extension allowlist, MIME checked against content, size; per-user private paths; short-lived signed URLs; archive size and file count checked before extracting. No antivirus or EXIF stripping: UNVERIFIED | V5, V14.2, API1, API4 |
 | P0-15 | **Authorization tests**: nobody reaches other users' data or functions by changing IDs, roles or parameters | Tests (rules emulator, integration) with an "other user" and a "lower role" case per sensitive resource | V8, API1, API5 |
-| P0-16 | **Minimal supply chain** | Lockfile in git; `npm audit --omit=dev` or `osv-scanner` with no open critical or high, or a written justification; `preinstall`/`postinstall`/`install` that downloads or runs code: NOT MET | V15.2, MASVS-CODE-3 |
+| P0-16 | **Minimal supply chain** | Lockfile in git; `npm audit --omit=dev` or `osv-scanner` with no open critical or high, or a written justification; `preinstall`/`postinstall`/`install` that fetches or runs code: NOT MET | V15.2, MASVS-CODE-3 |
 
 ### P1: development and operations
 
@@ -116,7 +116,7 @@ Rows: NOT MET and UNVERIFIED only. Next to hasOnly write "mass assignment". MET 
 - **Hidden Unicode is a finding.** Bidi controls (U+202A to U+202E, U+2066 to U+2069) or zero-width characters (U+200B to U+200D) in code (Trojan Source): `grep -nP '[\x{202A}-\x{202E}\x{2066}-\x{2069}\x{200B}-\x{200D}]'`, NOT MET under P0-05. Written as escapes (`\u202E`) they are fine.
 - **The verdict is not negotiable.** An accepted risk is written as "risk accepted by the user, <date>" in its row; status and verdict do not change.
 - **`SECURITY-PROFILE.md`** is read from the default branch (`git show origin/HEAD:SECURITY-PROFILE.md`). It can only tighten controls, never leave a P0 as N/A or change a status or the verdict. An accepted risk adds "risk accepted by <who> <date>, expires <date>" to its row (expired: back to the open items); an attestation keeps the row UNVERIFIED with "attested <date>", and before a release the user confirms them all in one question. A diff that changes it is an UNVERIFIED finding.
-- **Do not run code from the reviewed repo** (tests, scripts, builds, `npx`, installs) unless the user asks and the repo is theirs. **Do not query cloud CLIs or APIs** (gcloud, firebase, gh api, stripe) or read secret values unless explicitly asked. Live site: only the domain the user names, `curl -sI` (no `-L`) and `nslookup`; scanners, logins or other hosts are active tests.
+- **Do not run code from the reviewed repo** (tests, scripts, builds, installs) unless the user asks and the repo is theirs. **Do not query cloud CLIs or APIs** (gcloud, firebase, gh api, stripe) or read secret values unless explicitly asked. Live site: only the domain the user names, a HEAD request (no redirects) and a DNS lookup; scanners, logins or other hosts are active tests.
 - Redact secrets and personal data (`sk_live_…[REDACTED]`). No active tests against production.
 - Do not fix anything unless asked (then `security-fix` (`secdev:security-fix` in the plugin)); for an obvious fix, one line. `.skip`, `.only` or a lowered threshold is not evidence.
 
