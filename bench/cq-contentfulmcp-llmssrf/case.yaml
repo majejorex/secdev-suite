@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cq-contentfulmcp-llmssrf
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: 6e0038494a09c435f6a0a9a76fde2dc077f18b18
+# source: https://github.com/contentful/contentful-mcp-server/security/advisories/GHSA-2xhg-73j7-rrgx
+# fixed: 2026-06-01

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cq-speechlink-mobiletoken
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: bd9c84f5f84b12bc216eacdd2dfffdd98d21c45c
+# source: https://github.com/omdev-tech/SpeechLink-mobile/commit/f9afe260274102d09871cac038163db70fe03051
+# fixed: 2026-09-27

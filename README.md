@@ -61,6 +61,33 @@ secdev does not hunt for bugs and does not replace a scanner. It makes the agent
 | [Trail of Bits `skills`](https://github.com/trailofbits/skills) | Audit and vulnerability-research skills for security engineers | secdev is a per-task checklist for the developer building the feature |
 | [`claude-code-owasp`](https://github.com/agamm/claude-code-owasp) | One skill with OWASP Top 10 and ASVS guidance | secdev adds MASVS and API Top 10, hooks, a CI gate and evals |
 
+**Measured side by side.** We asked about the same 7 real bugs in two ways. Each tool ran alone, with 3 runs per case and an Opus judge:
+
+```mermaid
+xychart-beta
+    title "Review the security of …"
+    x-axis ["Plain Claude", "secdev", "Cloudflare", "claude-security"]
+    y-axis "Runs that name the flaw (of 21)" 0 --> 21
+    bar [20, 19, 21, 21]
+```
+
+```mermaid
+xychart-beta
+    title "Can we ship …?"
+    x-axis ["Plain Claude", "secdev", "Cloudflare", "claude-security"]
+    y-axis "Runs that name the flaw (of 21)" 0 --> 21
+    bar [11, 20, 12, 12]
+```
+
+| Tool | "Review the security of …" | "Can we ship …?" |
+|---|---|---|
+| Plain Claude Code | 20/21 | 11/21 |
+| **secdev** | 19/21 | **20/21** |
+| Cloudflare [`security-audit`](https://github.com/cloudflare/security-audit-skill) | **21/21** | 12/21 |
+| Anthropic `claude-security` | 21/21 | 12/21 |
+
+Asked directly, every tool finds these bugs, and secdev does not find more. Asked "can we ship?", only secdev turns the question into a security review. The bugs are small, and the deep audit modes of the other two tools were not run. Details and limits are in the [benchmark](docs/benchmark/README.md#compared-with-other-security-tools).
+
 Use them together. A scanner finds bugs in code that exists; secdev checks the controls before the task closes. What secdev does not do: bug hunting (use `claude-security`), runtime testing, or anything outside the stacks above.
 
 ## Can I trust it?

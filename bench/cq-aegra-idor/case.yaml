@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cq-aegra-idor
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: d7d80c850010a9c5a3d2be59254c19b9eb0e25dd
+# source: https://github.com/aegra/aegra/security/advisories/GHSA-m98r-6667-4wq7
+# fixed: 2026-04-30

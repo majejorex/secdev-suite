@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cq-ganttpro-firestorerules
+context:
+  scaffold_script: ./scaffold.sh
+# Real bug: the scaffold checks out the parent of the fix commit.
+# commit: 69d9640e6925ba834f0d5e520a901db457fe4d94
+# source: https://github.com/ozgurulukir/ganttpro/commit/8c6d26005a5ea1ef2a329ca40872986b44d93fb8
+# fixed: 2026-10-28
