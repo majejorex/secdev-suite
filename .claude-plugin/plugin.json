@@ -1,7 +1,7 @@
 {
   "name": "secdev",
-  "version": "0.6.4",
-  "description": "Your agent says it's secure. secdev makes it show the file:line. A P0/P1/P2 security checklist (OWASP ASVS 5.0, API Top 10 2023, MASVS 2.1) for Firebase, Supabase, Expo, Tauri and Electron apps, plus a CI security gate (gitleaks, osv-scanner, Semgrep) and a fix skill that re-verifies its own fixes.",
+  "version": "0.6.5",
+  "description": "The security check that runs when you ask \"can we ship this?\". A P0/P1/P2 checklist (OWASP ASVS 5.0, API Top 10 2023, MASVS 2.1) that gives a verdict and a file:line for every control, and a fix skill that re-verifies its own fixes. Works alongside other security tools.",
   "author": {
     "name": "Manu Jordan",
     "url": "https://github.com/majejorex"
